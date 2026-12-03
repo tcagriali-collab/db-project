@@ -1,6 +1,6 @@
 # Ödev Raporu
 
-**Ödev no:** Ödev 2     **Hafta:** 6-7     **Tarih:** ____ / ____ / 2026
+**Ödev no:** Ödev 2     **Hafta:** 6-7     **Tarih:** 04 / 12 / 2026
 
 **Ad Soyad:** Çağrı Ali Turhan  **Öğrenci No:** 202507131014
 
@@ -8,7 +8,7 @@
 
 **Kullandığım veritabanı:** ☐ `llm_ops`  ☒ `robot_fleet`
 
-**PR bağlantısı:** https://github.com/tcagriali-collab/db-project/pull/____
+**PR bağlantısı:** https://github.com/tcagriali-collab/db-project/pull/2
 
 ---
 
@@ -20,15 +20,17 @@ Gerçek bir raporda bu hata filoyu olduğundan çok daha dolu gösterirdi: 6 rob
 
 ## 2. En zor karar
 
-______ (proje bilgisi gelince eklenecek) ______
+En çok `responses` tablosunu ayrı tutup tutmamayı düşündüm. Veride her sorunun tam bir yanıtı var (23.843'e 23.843), yani ilişki 1-1. İki seçenek vardı: yanıt sütunlarını (`source_chunk_count`, `generation_ms`, `is_empty`, `top_similarity`) `questions`'a eklemek ya da ayrı tabloda tutmak. Birleştirmek JOIN'den kurtarırdı ve şu anki veride hiçbir tekrar yaratmazdı.
+
+Ayrı tutmayı seçtim, çünkü bu iki tablo farklı şeyleri anlatıyor: `questions` KCC'den gelen ve değişmeyen ham kayıt, `responses` ise benim RAG adımımın ölçümü. Getirme ayarlarını değiştirip adımı yeniden çalıştırdığımda soruya dokunmadan yalnızca yanıtları yenileyebilirim. Dönem sonunda aynı soruyu farklı ayarlarla çalıştırırsam ilişki 1-N'ye döner; o zaman `UNIQUE (question_id)` kısıtını kaldırıp bir `run_id` eklemem yeterli olacak. Şu anki 1-1'i ise `UNIQUE` kısıtıyla koruyorum.
 
 ## YZ kullanım beyanı
 
 | Bölüm | Araç | Ne sordum (özet) | Cevabı nasıl doğruladım |
 |---|---|---|---|
 | Bölüm 1 (5 sorgu) | Claude (Claude Code) | Sorguları ve yorumları yazmasını istedim | Hepsini kendi `robot_fleet` veritabanımda çalıştırdım; satır sayıları (9, 10, 4, 700/262, 10) yorumlarla aynı. Fan-out'u `missions` tablosundaki görev sayılarını elle sayarak kontrol ettim |
-| Bölüm 2 (ERD, normalizasyon, JOIN soruları) | Claude | Kendi projemin tablolarını anlatıp ERD ve normalizasyon notunu yazmasını istedim | ERD'yi vizedeki ERD'mle karşılaştırdım, her ilişki cümlesini kendi senaryoma göre kontrol ettim |
-| Rapor | Claude | Taslak | Sayıları sorgu çıktılarıyla karşılaştırdım |
+| Bölüm 2 (ERD, normalizasyon, JOIN soruları) | Claude | Vize repomdaki temiz CSV'leri inceleyip ERD, normalizasyon notu ve JOIN sorularını yazmasını istedim | Kararların dayandığı sayımları CSV'lerden kontrol ettim: 48 ham yazım → 47 konu, 23.843 soru ↔ 23.843 yanıt, sorusuz 17 gün, ürün başına en çok 4 sektör |
+| Rapor | Claude | Her iki soru için taslak | Sayıları sorgu çıktılarıyla karşılaştırdım; "en zor karar" bölümünü kendi tercihim olarak okuyup onayladım |
 
 **İmza:** ________________________
 
